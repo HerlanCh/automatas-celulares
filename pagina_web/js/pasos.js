@@ -262,16 +262,8 @@ const PASOS = [
     rotulo: { clave: "Edición especial", frase: "Parcial 3 · Modelado y Simulación" },
     figura: "Figura 1 · Experimento 1 del incendio, en vivo",
     leyenda: "incendio",
-    montar({ escena, pie, extra }) {
+    montar({ escena, pie }) {
       const [p] = paneles(escena, [{ nombre: "Bosque de 10 por 10", tipo: "incendio", tamano: 10 }]);
-      extra.insertAdjacentHTML("beforeend", `
-        <dl class="atajos">
-          <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Paso anterior o siguiente</dd></div>
-          <div><dt><kbd>Espacio</kbd></dt><dd>Reproducir o pausar</dd></div>
-          <div><dt><kbd>.</kbd></dt><dd>Avanzar una generación</dd></div>
-          <div><dt><kbd>R</kbd></dt><dd>Volver al inicio</dd></div>
-          <div><dt><kbd>Esc</kbd></dt><dd>Quitar la selección</dd></div>
-        </dl>`);
       const rep = new Reproductor(pie, { pistas: [{ historia: H.exp1, cuadricula: p.cuadricula }], intervalo: VELOCIDAD_INCENDIO, bucle: true });
       rep.reproducir();
       return rep;

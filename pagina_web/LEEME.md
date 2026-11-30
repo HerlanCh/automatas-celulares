@@ -29,7 +29,7 @@ Junto al título de cada figura hay una **leyenda de colores**, así siempre se 
 
 | Paso | Qué muestra |
 |---|---|
-| 1 | Portada con el Experimento 1 en vivo y los atajos de teclado |
+| 1 | Portada con el Experimento 1 en vivo |
 | 2 | Qué es un autómata celular: sus 4 ingredientes |
 | 3 | Los 4 estados del bosque (tocar uno filtra la cuadrícula) |
 | 4 | Vecindad de Moore o Von Neumann (tocar una celda muestra a quién mira) |

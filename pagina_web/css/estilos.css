@@ -517,17 +517,6 @@ button.ingrediente svg { grid-column: 3; grid-row: 1 / span 2; color: var(--text
 .contraste dt { display: flex; align-items: center; gap: .5em; font: 700 1.1em/1.1 "Barlow Condensed", sans-serif; }
 .contraste dd { color: var(--texto-2); }
 
-/* Atajos de teclado (paso 1) */
-.atajos { display: grid; border-top: 1px solid var(--linea); }
-.atajos div { display: grid; grid-template-columns: 5.2em 1fr; align-items: center; gap: .6em; padding: .5em 0; border-bottom: 1px solid var(--linea); }
-.atajos dd { color: var(--texto-2); }
-kbd {
-  display: inline-block; min-width: 1.9em; padding: .15em .45em;
-  border-radius: 5px; border: 1px solid var(--linea); border-bottom-width: 3px;
-  background: var(--riel-2); color: var(--texto);
-  font: 700 .9em/1.2 "Barlow Condensed", sans-serif; text-align: center;
-}
-
 /* ----------------------- pizarra de resultados ----------------------- */
 .escena--pizarra { container-type: normal; display: block; }
 .pizarra { display: grid; grid-auto-rows: 1fr; gap: clamp(6px, 1vh, 10px); height: 100%; }
