@@ -1,8 +1,7 @@
 /* =====================================================================
-   ESTILOS · "Noticiero especial"
-   Marco de estudio azul noche, toma principal clara (se lee bien en un
-   proyector) y amarillo de señal SOLO para: el bug "En vivo", la clave
-   del rótulo inferior y las acciones principales.
+   ESTILOS
+   El color pertenece a la simulación: la interfaz usa solo azul noche y
+   papel claro. La simulación va sobre papel para leerse en un proyector.
    ===================================================================== */
 
 :root {
@@ -20,10 +19,6 @@
   --papel-2: #E3E8EE;
   --tinta: #0E1726;
   --tinta-2: #3B4B63;
-
-  /* Señal (uso restringido) */
-  --senal: #FFC531;
-  --senal-hondo: #E8AC12;
 
   /* Estados del incendio */
   --vacio: #E6DCC4;
@@ -62,7 +57,7 @@ body {
   height: 100vh;
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
   background: var(--estudio);
   color: var(--texto);
@@ -73,7 +68,7 @@ body {
 h1, h2, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
 button { font: inherit; color: inherit; }
 b { font-weight: 600; }
-::selection { background: var(--senal); color: var(--tinta); }
+::selection { background: #9DB4D8; color: var(--tinta); }
 :focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; border-radius: 4px; }
 .toma :focus-visible { outline-color: var(--tinta); }
 * { scrollbar-width: thin; scrollbar-color: var(--linea) transparent; }
@@ -91,19 +86,20 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
   padding: 0 1.05em;
   border: 0; border-radius: 6px;
   background: var(--tinta); color: var(--papel);
-  font: 700 clamp(15px, min(1.2vw, 2.2vh), 18px)/1 "Barlow Condensed", "Arial Narrow", sans-serif;
-  letter-spacing: .04em; text-transform: uppercase;
+  font: 600 clamp(15px, min(1.2vw, 2.2vh), 18px)/1 "Barlow", "Segoe UI", Arial, sans-serif;
   cursor: pointer;
   transition: transform 160ms var(--ease-out), background-color 160ms ease;
 }
 .boton:active:not(:disabled) { transform: scale(.97); }
-.boton--primario { background: var(--senal); color: var(--tinta); }
+.boton--suave { background: var(--papel-2); color: var(--tinta); }
+.boton--claro { background: var(--papel); color: var(--tinta); }
 .boton--oscuro { background: var(--riel-2); color: var(--texto); }
 .boton--icono { padding: 0; width: clamp(40px, 5.6vh, 50px); }
 .boton:disabled { opacity: .35; cursor: default; }
 @media (hover: hover) and (pointer: fine) {
-  .boton:hover:not(:disabled) { background: #22314A; }
-  .boton--primario:hover:not(:disabled) { background: var(--senal-hondo); }
+  .boton:hover:not(:disabled) { background: var(--linea); }
+  .boton--suave:hover:not(:disabled) { background: #D2DAE4; }
+  .boton--claro:hover:not(:disabled) { background: #DCE4EE; }
   .boton--oscuro:hover:not(:disabled) { background: var(--linea); }
 }
 
@@ -114,28 +110,14 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
   padding: 0 var(--margen);
   border-bottom: 1px solid var(--linea);
 }
-.bug {
-  display: inline-flex; align-items: center; gap: .5em;
-  padding: .32em .75em;
-  background: var(--senal); color: var(--tinta);
-  font: 800 clamp(15px, 1.25vw, 19px)/1 "Barlow Condensed", sans-serif;
-  letter-spacing: .08em; text-transform: uppercase;
-}
-/* El punto se enciende (rojo) solo mientras corre una simulación */
-.bug__punto {
-  width: .6em; height: .6em; border-radius: 50%;
-  background: rgba(14, 23, 38, .28);
-  transition: background-color 200ms ease, transform 200ms var(--ease-out);
-}
-.bug--activo .bug__punto { background: #D7261E; transform: scale(1.15); }
+.marca { font: 600 clamp(16px, 1.3vw, 20px)/1 "Barlow", "Segoe UI", Arial, sans-serif; white-space: nowrap; }
 
 .bloques { display: flex; gap: clamp(6px, 1.2vw, 18px); }
 .bloques button {
   padding: .5em .15em; border: 0; background: none; cursor: pointer;
   color: var(--texto-3);
-  font: 700 clamp(15px, 1.25vw, 19px)/1 "Barlow Condensed", sans-serif;
-  letter-spacing: .05em; text-transform: uppercase;
-  border-bottom: 3px solid transparent;
+  font: 600 clamp(15px, 1.25vw, 19px)/1 "Barlow", "Segoe UI", Arial, sans-serif;
+  border-bottom: 2px solid transparent;
   transition: color 160ms ease, border-color 160ms ease;
 }
 .bloques button[aria-current] { color: var(--texto); border-bottom-color: var(--texto); }
@@ -145,24 +127,23 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
 .marcas li.nuevo-bloque { margin-left: 10px; }
 .marcas button {
   display: grid; place-items: center;
-  width: clamp(14px, 1.45vw, 24px); height: 28px;
+  width: clamp(14px, 1.45vw, 24px); height: 36px;
   padding: 0; border: 0; background: none; cursor: pointer;
 }
 .marcas button span {
-  width: 72%; height: 6px; border-radius: 2px;
+  width: 72%; height: 4px; border-radius: 2px;
   background: var(--linea);
   transition: background-color 200ms ease, height 200ms var(--ease-out);
 }
 .marcas button[data-estado="visto"] span { background: var(--texto-3); }
-.marcas button[data-estado="actual"] span { background: var(--texto); height: 14px; }
+.marcas button[data-estado="actual"] span { background: var(--texto); height: 8px; }
 @media (hover: hover) and (pointer: fine) { .marcas button:hover span { background: var(--texto-2); } }
 
 .contador-paso {
-  font: 700 clamp(16px, 1.35vw, 22px)/1 "Barlow Condensed", sans-serif;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2);
+  font: 600 clamp(16px, 1.35vw, 22px)/1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--texto-2);
   white-space: nowrap;
 }
-.contador-paso b { color: var(--senal); font-weight: 800; font-size: 1.25em; }
+.contador-paso b { color: var(--texto); }
 
 /* ------------------------------ estudio ------------------------------ */
 .estudio {
@@ -172,7 +153,7 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
   padding: clamp(12px, 2vh, 24px) var(--margen);
   min-height: 0;
 }
-.estudio--ancho { grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 400px); }
+.estudio--ancho { grid-template-columns: minmax(0, 1fr) clamp(290px, 22vw, 360px); }
 
 /* La toma: el panel claro con la simulación */
 .toma {
@@ -188,15 +169,14 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
 }
 .toma__cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 18px; }
 .toma__fig {
-  font: 600 clamp(16px, min(1.45vw, 2.6vh), 22px)/1.2 "Barlow Condensed", sans-serif;
-  letter-spacing: .02em; color: var(--tinta-2);
+  font: 600 clamp(16px, min(1.45vw, 2.6vh), 22px)/1.2 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--tinta-2);
 }
 /* Leyenda de colores junto a la figura: siempre se sabe qué significa cada color */
 .toma__leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
 .toma__leyenda[hidden] { display: none; }
 .toma__leyenda li {
   display: inline-flex; align-items: center; gap: .4em;
-  font: 600 var(--texto-chico)/1 "Barlow Condensed", sans-serif; letter-spacing: .02em; color: var(--tinta);
+  font: 600 var(--texto-chico)/1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--tinta);
 }
 .toma__leyenda .muestra { width: 1.3em; height: 1.3em; vertical-align: 0; }
 .toma__escena {
@@ -208,17 +188,16 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
   gap: var(--hueco);
   min-height: 0;
 }
-.toma__escena.escena--varias { align-items: start; gap: clamp(10px, 1.2vw, 20px); }
+.toma__escena.escena--varias { gap: var(--hueco); }
 .toma__pie[hidden] { display: none; }
 
 /* Un panel = una cuadrícula (con su cinta encima si compara casos) */
 .panel {
-  --cinta: clamp(34px, 5vh, 46px);
+  --cinta: clamp(26px, 3.8vh, 36px);
   --lado: min(62vh, 44vw);
   display: grid; justify-items: center; align-content: center;
   min-width: 0; min-height: 0;
 }
-.escena--varias .panel { align-content: start; }
 @supports (width: 1cqh) {
   .panel { --lado: min(100cqh, calc((100cqw - (var(--cols) - 1) * var(--hueco)) / var(--cols))); }
   .panel--con-cinta { --lado: min(calc(100cqh - var(--cinta) - 6px), calc((100cqw - (var(--cols) - 1) * var(--hueco)) / var(--cols))); }
@@ -229,22 +208,24 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
 .panel__cifra {
   display: flex; align-items: baseline; gap: .45em;
   width: var(--lado); height: var(--alto-cifra);
-  padding-top: .2em;
-  border-bottom: 2px solid var(--tinta);
+  padding-top: .3em;
 }
-.panel__cifra b { font: 800 clamp(34px, min(3.2vw, 6vh), 60px)/1 "Barlow Condensed", sans-serif; color: var(--tinta); }
-.panel__cifra span { font: 600 var(--texto-chico)/1.1 "Barlow Condensed", sans-serif; letter-spacing: .03em; color: var(--tinta-2); }
+.panel__cifra b { font: 600 clamp(34px, min(3.2vw, 6vh), 60px)/1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--tinta); }
+.panel__cifra span { font: 600 var(--texto-chico)/1.1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--tinta-2); }
+/* Conteo por estado, debajo de la cifra (paso 12) */
+.panel__conteo {
+  display: flex; justify-content: space-between; gap: 8px;
+  width: var(--lado); margin: 0; padding: .55em 0 0; list-style: none;
+  border-top: 1px solid #C8D1DC;
+}
+.panel__conteo li { display: inline-flex; align-items: center; gap: .4em; }
+.panel__conteo b { min-width: 1.7em; color: var(--tinta); }
+.panel--con-cifra:has(.panel__conteo) { --alto-cifra: clamp(54px, 8vh, 76px); }
 .panel__marco { container-type: inline-size; width: var(--lado); aspect-ratio: 1; }
 .panel__cinta {
-  display: flex; align-items: center;
-  width: var(--lado); height: var(--cinta);
-  margin-bottom: 6px;
-  padding: 0 .7em;
-  background: var(--tinta); color: var(--papel);
-  font: 700 clamp(15px, min(1.35vw, 2.5vh), 21px)/1 "Barlow Condensed", sans-serif;
-  letter-spacing: .04em; text-transform: uppercase;
+  width: var(--lado); height: var(--cinta); margin-bottom: 6px;
+  font: 600 clamp(16px, min(1.3vw, 2.4vh), 21px)/var(--cinta) "Barlow", "Segoe UI", Arial, sans-serif;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  border-radius: 4px 4px 0 0;
 }
 
 /* ---------------------------- cuadrícula ---------------------------- */
@@ -346,24 +327,43 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
 .linea-tiempo input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--tinta); border: 4px solid var(--papel); box-shadow: 0 0 0 2px var(--tinta); }
 .contador-gen {
   min-width: 5.5em; text-align: right;
-  font: 700 clamp(17px, min(1.45vw, 2.7vh), 24px)/1 "Barlow Condensed", sans-serif;
-  letter-spacing: .03em; text-transform: uppercase; color: var(--tinta-2);
+  font: 600 clamp(17px, min(1.45vw, 2.7vh), 24px)/1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--tinta-2);
 }
-.contador-gen b { color: var(--tinta); font-weight: 800; font-size: 1.25em; }
+.contador-gen b { color: var(--tinta); font-weight: 600; font-size: 1.25em; }
 
 /* ------------------------------- riel ------------------------------- */
 .riel {
-  display: flex; flex-direction: column; gap: clamp(10px, 1.8vh, 20px);
-  min-height: 0; overflow-y: auto;
-  padding: clamp(16px, 2.6vh, 30px) clamp(16px, 1.6vw, 28px);
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0; overflow: hidden;
   border-radius: var(--radio);
   background: var(--riel);
 }
+.riel__contenido {
+  display: flex; flex-direction: column; gap: clamp(8px, 1.5vh, 18px);
+  min-height: 0; overflow-y: auto;
+  padding: clamp(16px, 2.6vh, 30px) clamp(16px, 1.6vw, 28px) clamp(10px, 1.6vh, 18px);
+}
 .riel__titulo {
-  font: 700 clamp(28px, min(2.6vw, 4.8vh), 48px)/1.04 "Barlow Condensed", sans-serif;
-  letter-spacing: .005em;
+  font: 600 clamp(25px, min(2.2vw, 4vh), 40px)/1.14 "Barlow", "Segoe UI", Arial, sans-serif;
+  letter-spacing: -.012em;
   text-wrap: balance;
 }
+/* La idea del paso: lo primero que se lee después del título */
+.riel__idea {
+  font: 500 clamp(18px, min(1.55vw, 2.8vh), 26px)/1.3 "Barlow", "Segoe UI", Arial, sans-serif;
+  color: var(--texto);
+  text-wrap: pretty;
+}
+/* Anterior y Siguiente: siempre en el mismo lugar */
+.navegacion {
+  display: flex; gap: 8px;
+  padding: clamp(10px, 1.5vh, 16px) clamp(16px, 1.6vw, 28px);
+  border-top: 1px solid var(--linea);
+}
+.navegacion .boton { min-height: clamp(44px, 6.2vh, 54px); }
+.navegacion .boton--claro { flex: 1; }
+.navegacion [hidden] { display: none; }
+.riel__texto[hidden] { display: none; }
 .riel__texto { display: grid; gap: .55em; color: var(--texto-2); max-width: 62ch; }
 .riel__texto b, .riel__extra b { color: var(--texto); }
 .riel__extra { display: grid; gap: clamp(10px, 1.6vh, 18px); align-content: start; }
@@ -377,7 +377,7 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
 }
 .tablero dt { color: var(--texto-2); }
 .tablero dd {
-  font: 800 clamp(26px, min(2.3vw, 4.4vh), 42px)/1 "Barlow Condensed", sans-serif;
+  font: 600 clamp(26px, min(2.3vw, 4.4vh), 42px)/1 "Barlow", "Segoe UI", Arial, sans-serif;
   min-width: 2ch; text-align: right;
 }
 
@@ -385,8 +385,7 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
 .marcador { width: 100%; border-collapse: collapse; }
 .marcador thead td, .marcador thead th {
   padding: 0 0 .35em;
-  font: 700 var(--texto-chico)/1 "Barlow Condensed", sans-serif;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3);
+  font: 600 var(--texto-chico)/1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--texto-3);
   text-align: right; border-bottom: 1px solid var(--linea);
 }
 .marcador tbody th {
@@ -396,17 +395,13 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
 .marcador tbody th .muestra { margin-right: .5em; }
 .marcador tbody td {
   padding-left: .6em; text-align: right;
-  font: 800 clamp(21px, min(1.8vw, 3.4vh), 34px)/1 "Barlow Condensed", sans-serif;
+  font: 600 clamp(21px, min(1.8vw, 3.4vh), 34px)/1 "Barlow", "Segoe UI", Arial, sans-serif;
   color: var(--texto);
 }
 .marcador tbody tr { border-bottom: 1px solid var(--linea); }
 .marcador__extra th { color: var(--texto); font-weight: 600; }
 .marcador__extra td { font-size: clamp(18px, min(1.5vw, 2.9vh), 26px); }
 .marcador td { white-space: nowrap; }
-/* Con tres columnas las cifras se achican un poco para que quepan */
-.marcador--3 thead th { padding-left: .5em; white-space: normal; width: 3em; line-height: 1.1; }
-.marcador--3 tbody td { padding-left: .4em; font-size: clamp(19px, min(1.55vw, 3vh), 28px); }
-.marcador--3 .marcador__extra td { font-size: clamp(16px, min(1.3vw, 2.5vh), 22px); }
 
 /* Resultado al terminar */
 .resultado {
@@ -435,11 +430,11 @@ svg { width: 1.25em; height: 1.25em; flex: none; }
   border: 0; border-radius: 4px; background: none; text-align: left;
   line-height: 1.25;
 }
-.ingrediente::before {
+.ingredientes .ingrediente::before {
   content: counter(ing); grid-row: 1 / span 2;
-  font: 800 1.6em/1 "Barlow Condensed", sans-serif; color: var(--texto-3);
+  font: 600 1.6em/1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--texto-3);
 }
-.ingrediente b { grid-column: 2; font: 700 1.12em/1.2 "Barlow Condensed", sans-serif; letter-spacing: .02em; }
+.ingrediente b { grid-column: 2; font: 600 1.12em/1.2 "Barlow", "Segoe UI", Arial, sans-serif; }
 .ingrediente span { grid-column: 2; color: var(--texto-2); line-height: 1.35; }
 button.ingrediente { cursor: pointer; transition: background-color 160ms ease, transform 160ms var(--ease-out); }
 button.ingrediente:active { transform: scale(.98); }
@@ -448,6 +443,13 @@ button.ingrediente svg { grid-column: 3; grid-row: 1 / span 2; color: var(--text
   button.ingrediente:hover { background: var(--riel-2); }
   button.ingrediente:hover svg { color: var(--texto); }
 }
+
+/* Índice (portada) */
+.indice { list-style: none; display: grid; border-top: 1px solid var(--linea); }
+.indice li { border-bottom: 1px solid var(--linea); }
+.indice .ingrediente { grid-template-columns: 1fr auto; padding-block: clamp(8px, 1.4vh, 14px); }
+.indice .ingrediente b, .indice .ingrediente span { grid-column: 1; }
+.indice .ingrediente svg { grid-column: 2; }
 
 /* Leyenda con filtro */
 .leyenda { display: grid; gap: 6px; }
@@ -460,7 +462,7 @@ button.ingrediente svg { grid-column: 3; grid-row: 1 / span 2; color: var(--text
 }
 .leyenda__item b { display: block; color: var(--texto); font-weight: 600; }
 .leyenda__item .muestra { width: 1.8em; height: 1.8em; }
-.leyenda__n { font: 800 1.5em/1 "Barlow Condensed", sans-serif; color: var(--texto); }
+.leyenda__n { font: 600 1.5em/1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--texto); }
 .leyenda__item[aria-pressed="true"] { background: var(--riel-2); border-color: var(--texto); box-shadow: inset 0 0 0 1px var(--texto); }
 .leyenda__item:active { transform: scale(.98); }
 @media (hover: hover) and (pointer: fine) { .leyenda__item:hover { background: var(--riel-2); } }
@@ -472,7 +474,7 @@ button.ingrediente svg { grid-column: 3; grid-row: 1 / span 2; color: var(--text
   background: transparent; color: var(--texto-2); text-align: left; cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
 }
-.selector b { font: 700 1.15em/1.1 "Barlow Condensed", sans-serif; color: inherit; }
+.selector b { white-space: nowrap; font: 600 1em/1.2 "Barlow", "Segoe UI", Arial, sans-serif; color: inherit; }
 .selector button[aria-checked="true"] { background: var(--papel); color: var(--tinta); }
 .selector button[aria-checked="true"] b { color: var(--tinta); }
 .selector button:active { transform: scale(.97); }
@@ -491,8 +493,7 @@ button.ingrediente svg { grid-column: 3; grid-row: 1 / span 2; color: var(--text
 .reglas li.activa { background: var(--riel-2); box-shadow: inset 0 0 0 2px var(--texto); border-radius: 6px; }
 .reglas__id {
   grid-column: 1;
-  font: 700 var(--texto-chico)/1 "Barlow Condensed", sans-serif;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3);
+  font: 600 var(--texto-chico)/1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--texto-3);
 }
 .reglas li.activa .reglas__id { color: var(--texto); }
 .reglas__si { grid-column: 1; color: var(--texto); line-height: 1.25; font-size: var(--texto-chico); }
@@ -506,16 +507,10 @@ button.ingrediente svg { grid-column: 3; grid-row: 1 / span 2; color: var(--text
   border: 1px dashed var(--linea); border-radius: 8px;
 }
 .inspector__vacio { color: var(--texto-3); }
-.inspector__celda { font: 700 var(--texto-chico)/1 "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); }
+.inspector__celda { font: 600 var(--texto-chico)/1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--texto-3); }
 .inspector__cambio { display: flex; flex-wrap: wrap; align-items: center; gap: .35em; color: var(--texto); font-weight: 600; }
 .inspector__motivo { color: var(--texto-2); }
 .inspector__motivo b { color: var(--texto); }
-
-/* Contraste mentira / verdad (paso 10) */
-.contraste { display: grid; gap: 8px; }
-.contraste div { display: grid; gap: .15em; padding: .7em .85em; border-radius: 8px; background: var(--riel-2); }
-.contraste dt { display: flex; align-items: center; gap: .5em; font: 700 1.1em/1.1 "Barlow Condensed", sans-serif; }
-.contraste dd { color: var(--texto-2); }
 
 /* ----------------------- pizarra de resultados ----------------------- */
 .escena--pizarra { container-type: normal; display: block; }
@@ -534,59 +529,29 @@ button.ingrediente svg { grid-column: 3; grid-row: 1 / span 2; color: var(--text
 .pizarra__cuerpo { display: grid; gap: .35em; min-width: 0; }
 .pizarra__nombre {
   display: flex; flex-wrap: wrap; align-items: center; gap: .3em .7em;
-  font: 700 clamp(20px, min(1.75vw, 3.3vh), 30px)/1.05 "Barlow Condensed", sans-serif;
+  font: 600 clamp(20px, min(1.75vw, 3.3vh), 30px)/1.05 "Barlow", "Segoe UI", Arial, sans-serif;
 }
 .pizarra__sello {
   padding: .25em .55em; border-radius: 4px;
   background: var(--tinta); color: var(--papel);
-  font: 700 .55em/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  font: 600 .55em/1 "Barlow", "Segoe UI", Arial, sans-serif;
 }
 .pizarra__cifras { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: .2em clamp(16px, 2.2vw, 40px); }
 .pizarra__cifras div { display: grid; align-content: start; }
-.pizarra__cifras dt { font: 600 var(--texto-chico)/1.15 "Barlow Condensed", sans-serif; letter-spacing: .03em; color: var(--tinta-2); }
-.pizarra__cifras dd b { font: 800 clamp(26px, min(2.5vw, 4.6vh), 44px)/1 "Barlow Condensed", sans-serif; color: var(--tinta); }
+.pizarra__cifras dt { font: 600 var(--texto-chico)/1.15 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--tinta-2); }
+.pizarra__cifras dd b { font: 600 clamp(26px, min(2.5vw, 4.6vh), 44px)/1 "Barlow", "Segoe UI", Arial, sans-serif; color: var(--tinta); }
 .pizarra__cifras .con-barra dd { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .6em; }
 .pizarra__barra { display: block; height: clamp(10px, 1.5vh, 16px); border-radius: 3px; background: var(--papel-2); position: relative; overflow: hidden; }
 .pizarra__barra::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--color); border-radius: 3px; }
 /* En la pizarra del rumor hay dos columnas con barra */
 .escena--pizarra .pizarra__cifras:has(.con-barra + .con-barra) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); }
 
-/* ------------------------------ rótulo ------------------------------ */
-.rotulo {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch;
-  min-height: clamp(56px, 8.8vh, 82px);
-  margin: 0 var(--margen) clamp(10px, 1.8vh, 22px);
-}
-.rotulo__clave, .rotulo__frase { display: flex; align-items: center; }
-.rotulo__clave {
-  padding: 0 1em;
-  background: var(--senal); color: var(--tinta);
-  font: 800 clamp(16px, min(1.45vw, 2.7vh), 25px)/1 "Barlow Condensed", sans-serif;
-  letter-spacing: .07em; text-transform: uppercase; white-space: nowrap;
-}
-.rotulo__frase {
-  padding: 0 1em;
-  background: var(--papel); color: var(--tinta);
-  font: 700 clamp(18px, min(2vw, 3.7vh), 35px)/1.1 "Barlow Condensed", sans-serif;
-  letter-spacing: .005em;
-}
-.navegacion { display: flex; gap: 8px; align-items: center; padding-left: var(--hueco); }
-.navegacion .boton { min-height: 100%; }
-
-/* Animación firma: el rótulo entra con un barrido, como en la TV */
-.rotulo.entra .rotulo__clave { animation: clave-entra 260ms var(--ease-out) both; }
-.rotulo.entra .rotulo__frase { animation: frase-entra 440ms var(--ease-out) 90ms both; }
-@keyframes clave-entra { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes frase-entra {
-  from { clip-path: inset(0 100% 0 0); filter: blur(2px); }
-  to { clip-path: inset(0 0 0 0); filter: blur(0); }
-}
-
 /* Entrada de cada paso: el texto del panel derecho sube y aparece en cascada
    (rápido, 50 ms entre partes) y la simulación aparece suavemente. */
-.estudio.entra .riel > * { animation: subir 340ms var(--ease-out) both; }
-.estudio.entra .riel > :nth-child(2) { animation-delay: 50ms; }
-.estudio.entra .riel > :nth-child(3) { animation-delay: 100ms; }
+.estudio.entra .riel__contenido > * { animation: subir 340ms var(--ease-out) both; }
+.estudio.entra .riel__contenido > :nth-child(2) { animation-delay: 50ms; }
+.estudio.entra .riel__contenido > :nth-child(3) { animation-delay: 90ms; }
+.estudio.entra .riel__contenido > :nth-child(4) { animation-delay: 130ms; }
 .estudio.entra .toma__escena { animation: asomar 320ms var(--ease-out) both; }
 @keyframes subir { from { opacity: 0; transform: translateY(10px); filter: blur(2px); } }
 @keyframes asomar { from { opacity: 0; transform: scale(.985); } }
@@ -598,11 +563,10 @@ button.ingrediente svg { grid-column: 3; grid-row: 1 / span 2; color: var(--text
 @keyframes crecer { from { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .estudio.entra .riel > *, .estudio.entra .toma__escena, .estudio.entra .pizarra__fila { animation: aparece 200ms ease both; }
+  .estudio.entra .riel__contenido > *, .estudio.entra .toma__escena, .estudio.entra .pizarra__fila { animation: aparece 200ms ease both; }
   .estudio.entra .pizarra__barra::before { animation: none; }
-  .rotulo.entra .rotulo__clave, .rotulo.entra .rotulo__frase { animation: aparece 200ms ease both; }
   @keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
-  .celda, .resultado__texto, .bug__punto { transform: none !important; }
+  .celda, .resultado__texto { transform: none !important; }
 }
 
 /* ----------------------- pantallas pequeñas ----------------------- */
@@ -622,13 +586,17 @@ button.ingrediente svg { grid-column: 3; grid-row: 1 / span 2; color: var(--text
   .cuadricula--rumor { --gap: calc(min(84vw, 460px) / var(--n) * .07); }
   .reproductor { flex-wrap: wrap; }
   .linea-tiempo { order: 5; flex-basis: 100%; padding: 4px 0 0; }
-  .riel { overflow: visible; }
+  .riel { display: block; overflow: visible; }
   .pizarra { grid-auto-rows: auto; }
   .pizarra__mini { height: 76px; }
   .pizarra__cifras, .escena--pizarra .pizarra__cifras:has(.con-barra + .con-barra) { grid-template-columns: 1fr 1fr; }
   .pizarra__cifras .con-barra { grid-column: 1 / -1; }
-  .rotulo { position: sticky; bottom: 0; margin: 0; grid-template-columns: auto minmax(0, 1fr); background: var(--estudio); padding: 8px var(--margen); }
-  .rotulo__clave, .rotulo__frase { min-height: 52px; }
-  .navegacion { grid-column: 1 / -1; padding: 8px 0 0; }
-  .navegacion .boton { flex: 1; min-height: 46px; }
+  body { padding-bottom: 72px; }
+  .riel__contenido { overflow: visible; }
+  .navegacion { position: fixed; inset: auto 0 0 0; z-index: 5; padding: 10px var(--margen); background: var(--riel); }
 }
+
+/* Cifras que cambian: todas del mismo ancho, para que no "bailen".
+   Va al final porque la propiedad abreviada `font` las reinicia. */
+.contador-paso, .contador-gen, .contador-gen b, .tablero dd, .marcador td, .leyenda__n,
+.panel__cifra b, .panel__conteo b, .pizarra__cifras b { font-variant-numeric: tabular-nums; }

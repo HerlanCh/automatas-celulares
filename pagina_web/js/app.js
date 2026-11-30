@@ -6,7 +6,6 @@
 const $ = (selector) => document.querySelector(selector);
 
 const el = {
-  bug: $(".bug"),
   estudio: $(".estudio"),
   bloques: $("#bloques"),
   marcas: $("#marcas"),
@@ -16,12 +15,11 @@ const el = {
   leyendaFigura: $("#leyenda-figura"),
   escena: $("#escena"),
   pie: $("#pie"),
+  contenido: $("#contenido"),
   titulo: $("#titulo"),
+  idea: $("#idea"),
   texto: $("#texto"),
   extra: $("#extra"),
-  rotulo: $("#rotulo"),
-  clave: $("#clave"),
-  frase: $("#frase"),
   anterior: $("#anterior"),
   siguiente: $("#siguiente"),
 };
@@ -35,8 +33,6 @@ const BLOQUES = [
 let actual = -1;
 let reproductor = null; // el reproductor del paso actual (si tiene)
 
-const dosDigitos = (n) => String(n).padStart(2, "0");
-
 // Nombres cortos para la leyenda que acompaña a cada figura
 const LEYENDA_CORTA = {
   incendio: ["Vacío", "Sano", "En llamas", "Quemado"],
@@ -49,6 +45,12 @@ function pintarLeyendaFigura(tipo) {
     .join("");
 }
 
+/** Marca (o desmarca) un botón como el actual, también para lectores de pantalla. */
+function marcarActual(boton, esActual, valor) {
+  if (esActual) boton.setAttribute("aria-current", valor);
+  else boton.removeAttribute("aria-current");
+}
+
 /** Reinicia una animación de CSS quitando y volviendo a poner su clase. */
 function reanimar(elemento, clase) {
   elemento.classList.remove(clase);
@@ -58,7 +60,7 @@ function reanimar(elemento, clase) {
 
 /* ------------------------- barra superior ------------------------- */
 function armarBarra() {
-  el.total.textContent = dosDigitos(PASOS.length);
+  el.total.textContent = PASOS.length;
   el.bloques.innerHTML = BLOQUES.map((b) =>
     `<button type="button" data-bloque="${b.id}">${b.nombre}</button>`).join("");
   el.bloques.addEventListener("click", (evento) => {
@@ -69,7 +71,7 @@ function armarBarra() {
   // una pequeña separación cada vez que empieza un bloque nuevo
   el.marcas.innerHTML = PASOS.map((p, i) => {
     const nuevo = i > 0 && p.bloque !== PASOS[i - 1].bloque ? "nuevo-bloque" : "";
-    return `<li class="${nuevo}"><button type="button" data-i="${i}" aria-label="Paso ${i + 1}: ${p.titulo}"><span></span></button></li>`;
+    return `<li class="${nuevo}"><button type="button" data-i="${i}" title="${i + 1}. ${p.titulo}" aria-label="Paso ${i + 1}: ${p.titulo}"><span></span></button></li>`;
   }).join("");
   el.marcas.addEventListener("click", (evento) => {
     const boton = evento.target.closest("button");
@@ -93,13 +95,14 @@ function irA(indice) {
   el.pie.replaceChildren();
   el.extra.replaceChildren();
 
-  // 2. textos del panel derecho y del rótulo
+  // 2. textos del panel derecho
   el.figura.textContent = paso.figura;
   pintarLeyendaFigura(paso.leyenda);
   el.titulo.innerHTML = paso.titulo;
   el.texto.innerHTML = paso.texto.map((t) => `<p>${t}</p>`).join("");
-  el.clave.textContent = paso.rotulo.clave;
-  el.frase.textContent = paso.rotulo.frase;
+  el.texto.hidden = paso.texto.length === 0;
+  el.idea.textContent = paso.idea;
+  el.contenido.scrollTop = 0;
 
   // 3. armar la simulación del paso
   el.estudio.classList.toggle("estudio--ancho", Boolean(paso.ancho));
@@ -108,21 +111,21 @@ function irA(indice) {
   el.pie.hidden = !reproductor;
 
   // 4. barra superior, botones y dirección (#paso-5)
-  el.numero.textContent = dosDigitos(indice + 1);
+  el.numero.textContent = indice + 1;
   el.bloques.querySelectorAll("button").forEach((b) =>
-    b.toggleAttribute("aria-current", b.dataset.bloque === paso.bloque));
+    marcarActual(b, b.dataset.bloque === paso.bloque, "true"));
   el.marcas.querySelectorAll("button").forEach((b, i) => {
     b.dataset.estado = i < indice ? "visto" : i === indice ? "actual" : "";
-    b.toggleAttribute("aria-current", i === indice);
+    marcarActual(b, i === indice, "step");
   });
-  el.anterior.disabled = indice === 0;
-  el.siguiente.disabled = indice === PASOS.length - 1;
+  el.anterior.hidden = indice === 0;
+  el.siguiente.innerHTML = indice === 0 ? `<span>Comenzar</span>${icono("siguiente")}`
+    : indice === PASOS.length - 1 ? `${icono("reiniciar")}<span>Volver al inicio</span>`
+    : `<span>Siguiente</span>${icono("siguiente")}`;
   try { history.replaceState(null, "", `#paso-${indice + 1}`); } catch { /* algunos navegadores lo bloquean en file:// */ }
-  document.title = `${dosDigitos(indice + 1)} · ${paso.titulo.replace(/<[^>]+>/g, "")} · Autómatas celulares`;
+  document.title = `${indice + 1}. ${paso.titulo} · Autómatas celulares`;
 
-  // 5. animaciones de entrada: el rótulo entra como en la televisión
-  //    y el contenido del paso aparece suavemente
-  reanimar(el.rotulo, "entra");
+  // 5. el contenido del paso aparece suavemente
   reanimar(el.estudio, "entra");
 }
 
@@ -179,13 +182,9 @@ document.addEventListener("click", (evento) => {
   if (!enAlgoUtil) foco.salir();
 });
 
-// El punto de "En vivo" se enciende solo mientras una simulación corre
-document.addEventListener("reproduccion", (evento) => {
-  el.bug.classList.toggle("bug--activo", evento.detail);
-});
-
 el.anterior.addEventListener("click", () => irA(actual - 1));
-el.siguiente.addEventListener("click", () => irA(actual + 1));
+// en el último paso, el botón vuelve al inicio
+el.siguiente.addEventListener("click", () => irA(actual === PASOS.length - 1 ? 0 : actual + 1));
 
 /* ------------------------------ inicio ----------------------------- */
 armarBarra();

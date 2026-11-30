@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Autómatas celulares · Edición especial</title>
-  <meta name="description" content="Explicación paso a paso, con simulaciones en vivo, de dos autómatas celulares: un incendio forestal y la propagación de una noticia falsa.">
+  <title>Autómatas celulares</title>
+  <meta name="description" content="Explicación paso a paso, con simulaciones interactivas, de dos autómatas celulares: un incendio forestal y la propagación de una noticia falsa.">
   <meta name="theme-color" content="#0E1726">
   <link rel="stylesheet" href="css/fuentes.css">
   <link rel="stylesheet" href="css/estilos.css">
@@ -20,15 +20,15 @@
     <symbol id="i-siguiente" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
-  <!-- 1. Barra superior: bloques, marcas de cada paso y número de paso -->
+  <!-- 1. Barra superior: nombre, partes, pasos -->
   <header class="barra">
-    <p class="bug"><span class="bug__punto" aria-hidden="true"></span>En vivo</p>
-    <nav class="bloques" id="bloques" aria-label="Bloques de la presentación"></nav>
+    <p class="marca">Autómatas celulares</p>
+    <nav class="bloques" id="bloques" aria-label="Partes de la presentación"></nav>
     <ol class="marcas" id="marcas" aria-label="Pasos"></ol>
-    <p class="contador-paso" aria-live="polite">Paso <b id="numero-paso">01</b> de <span id="total-pasos">14</span></p>
+    <p class="contador-paso" aria-live="polite"><span class="solo-lector">Paso </span><b id="numero-paso">1</b> de <span id="total-pasos">14</span></p>
   </header>
 
-  <!-- 2. Estudio: la toma (simulación) y el riel (explicación) -->
+  <!-- 2. Simulación (izquierda) y explicación (derecha) -->
   <main class="estudio">
     <section class="toma" aria-labelledby="figura">
       <div class="toma__cabeza">
@@ -40,23 +40,19 @@
     </section>
 
     <aside class="riel">
-      <h1 class="riel__titulo" id="titulo"></h1>
-      <div class="riel__texto" id="texto"></div>
-      <div class="riel__extra" id="extra"></div>
+      <div class="riel__contenido" id="contenido">
+        <h1 class="riel__titulo" id="titulo"></h1>
+        <p class="riel__idea" id="idea"></p>
+        <div class="riel__texto" id="texto"></div>
+        <div class="riel__extra" id="extra"></div>
+      </div>
+      <nav class="navegacion" aria-label="Navegación entre pasos">
+        <button type="button" class="boton boton--oscuro" id="anterior">
+          <svg aria-hidden="true"><use href="#i-anterior"></use></svg><span>Anterior</span></button>
+        <button type="button" class="boton boton--claro" id="siguiente"></button>
+      </nav>
     </aside>
   </main>
-
-  <!-- 3. Rótulo inferior (la idea del paso) y navegación -->
-  <footer class="rotulo" id="rotulo">
-    <p class="rotulo__clave" id="clave"></p>
-    <p class="rotulo__frase" id="frase"></p>
-    <nav class="navegacion" aria-label="Navegación entre pasos">
-      <button type="button" class="boton boton--oscuro" id="anterior" title="Paso anterior (flecha izquierda)">
-        <svg aria-hidden="true"><use href="#i-anterior"></use></svg><span>Anterior</span></button>
-      <button type="button" class="boton boton--primario" id="siguiente" title="Paso siguiente (flecha derecha)">
-        <span>Siguiente</span><svg aria-hidden="true"><use href="#i-siguiente"></use></svg></button>
-    </nav>
-  </footer>
 
   <!-- El orden importa: datos → reglas → cuadrícula → pasos → app -->
   <script src="js/datos.js"></script>

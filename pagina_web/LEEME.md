@@ -1,6 +1,6 @@
-# Página web: Autómatas celulares (Edición especial)
+# Página web: Autómatas celulares
 
-Versión web e interactiva del proyecto. Las simulaciones **corren en vivo** con las mismas reglas y los mismos números que el código en Python y el informe.
+Versión web e interactiva del proyecto. Las simulaciones **se calculan en el momento** con las mismas reglas y los mismos números que el código en Python y el informe.
 
 ## Cómo abrirla
 
@@ -29,7 +29,7 @@ Junto al título de cada figura hay una **leyenda de colores**, así siempre se 
 
 | Paso | Qué muestra |
 |---|---|
-| 1 | Portada con el Experimento 1 en vivo |
+| 1 | Portada con el Experimento 1 y el índice |
 | 2 | Qué es un autómata celular: sus 4 ingredientes |
 | 3 | Los 4 estados del bosque (tocar uno filtra la cuadrícula) |
 | 4 | Vecindad de Moore o Von Neumann (tocar una celda muestra a quién mira) |
@@ -48,9 +48,9 @@ Junto al título de cada figura hay una **leyenda de colores**, así siempre se 
 
 ```
 pagina_web/
-├── index.html          estructura: barra superior, simulación, panel derecho y rótulo inferior
+├── index.html          estructura: barra superior, simulación y panel derecho
 ├── css/
-│   ├── estilos.css     colores, tamaños y la animación del rótulo
+│   ├── estilos.css     colores, tamaños y animaciones
 │   └── fuentes.css     tipografías incrustadas (para que funcione sin internet)
 ├── js/
 │   ├── datos.js        cuadrículas iniciales copiadas de Python (archivo generado)

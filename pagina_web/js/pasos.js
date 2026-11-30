@@ -4,7 +4,7 @@
      bloque   -> "inicio", "incendio", "rumores" o "cierre"
      titulo   -> título grande del panel derecho
      texto    -> 1 a 3 frases cortas
-     rotulo   -> la idea del paso, en la franja inferior (como en la TV)
+     idea     -> la frase principal, justo debajo del título
      figura   -> pie de la figura principal
      leyenda  -> (opcional) "incendio" o "rumor": muestra qué significa cada color
      ancho    -> (opcional) true si la simulación necesita más espacio
@@ -35,7 +35,7 @@ const pct = (valor, total) => `${((100 * valor) / total).toLocaleString("es", { 
    PIEZAS REUTILIZABLES
    --------------------------------------------------------------------- */
 
-/** Crea un panel por cuadrícula. `etiqueta` = cinta encima; `cifra` = número grande debajo. */
+/** Crea un panel por cuadrícula. `etiqueta` = título encima; `cifra` = número debajo. */
 function paneles(escena, lista) {
   escena.style.setProperty("--cols", lista.length);
   escena.classList.toggle("escena--varias", lista.length > 1);
@@ -54,7 +54,7 @@ function paneles(escena, lista) {
       panel.insertAdjacentHTML("beforeend", `<p class="panel__cifra"><b></b><span>${cifra}</span></p>`);
     }
     escena.append(panel);
-    return { cuadricula: new Cuadricula(marco, { tipo, tamano, nombre }), cifra: panel.querySelector(".panel__cifra b") };
+    return { panel, cuadricula: new Cuadricula(marco, { tipo, tamano, nombre }), cifra: panel.querySelector(".panel__cifra b") };
   });
 }
 
@@ -98,6 +98,20 @@ function marcadorComparado(extra, tipo, columnas, filasExtra = []) {
   };
 }
 
+/** Conteo pequeño debajo de una cuadrícula: ícono y cantidad de cada estado. */
+function conteoBajo(panel, tipo) {
+  const el = document.createElement("ul");
+  el.className = "panel__conteo";
+  el.innerHTML = ORDEN_ESTADOS
+    .map((e) => `<li>${muestra(tipo, e)}<span class="solo-lector">${NOMBRES[tipo][e]}: </span><b data-e="${e}">0</b></li>`)
+    .join("");
+  panel.append(el);
+  return (grilla) => {
+    const n = AC.contar(grilla);
+    el.querySelectorAll("b").forEach((b) => (b.textContent = n[b.dataset.e]));
+  };
+}
+
 /** Texto de resultado que aparece cuando la simulación termina. */
 function resultado(extra, html) {
   const el = document.createElement("div");
@@ -112,8 +126,8 @@ function resultado(extra, html) {
 /** Lista de estados que, al tocarlos, filtran la cuadrícula. */
 function leyenda(extra, tipo, cuadriculas, grilla) {
   const descripcion = {
-    incendio: ["no hay árbol, nunca cambia", "puede incendiarse", "contagia a sus vecinos", "ya no puede arder"],
-    rumor: ["todavía no escuchó el rumor", "se lo creyó y lo comparte", "sabe que es falso y lo desmiente", "lo compartió y se cansó"],
+    incendio: ["nunca cambia", "puede incendiarse", "contagia a sus vecinos", "ya no puede arder"],
+    rumor: ["aún no escuchó el rumor", "lo cree y lo comparte", "lo desmiente", "dejó de compartirlo"],
   }[tipo];
   const n = AC.contar(grilla);
   const el = document.createElement("div");
@@ -161,7 +175,7 @@ function inspector(extra, tipo, cuadricula, explicar, vecindad, listaDeReglas) {
   const el = document.createElement("div");
   el.className = "inspector";
   el.setAttribute("aria-live", "polite");
-  const vacio = `<p class="inspector__vacio">Toca una celda de la cuadrícula y aquí verás qué le pasará y por qué.</p>`;
+  const vacio = `<p class="inspector__vacio">Usa <b>Paso</b> para avanzar, o <b>toca una celda</b> para saber qué le pasará y por qué.</p>`;
   el.innerHTML = vacio;
   extra.prepend(el); // va antes de la lista de reglas, para que siempre se vea
 
@@ -256,14 +270,22 @@ const PASOS = [
   {
     bloque: "inicio",
     titulo: "Un incendio y una noticia falsa",
+    idea: "Dos fenómenos que se propagan de vecino en vecino.",
     texto: [
-      "Dos fenómenos que se propagan de vecino en vecino. Los simulamos con <b>autómatas celulares</b>, y aquí corren en vivo con las mismas reglas y los mismos números de nuestro código en Python.",
+      "Los simulamos con <b>autómatas celulares</b>, con las mismas reglas y los mismos números de nuestro código en Python.",
     ],
-    rotulo: { clave: "Edición especial", frase: "Parcial 3 · Modelado y Simulación" },
-    figura: "Figura 1 · Experimento 1 del incendio, en vivo",
+    figura: "Figura 1 · Experimento 1 del incendio",
     leyenda: "incendio",
-    montar({ escena, pie }) {
+    montar({ escena, pie, extra, irA }) {
       const [p] = paneles(escena, [{ nombre: "Bosque de 10 por 10", tipo: "incendio", tamano: 10 }]);
+      extra.insertAdjacentHTML("beforeend", `
+        <ul class="indice">
+          <li><button type="button" class="ingrediente" data-bloque="incendio"><b>Incendio forestal</b><span>Las reglas y tres experimentos</span>${icono("siguiente")}</button></li>
+          <li><button type="button" class="ingrediente" data-bloque="rumores"><b>Noticias falsas</b><span>Nuestro modelo y tres casos</span>${icono("siguiente")}</button></li>
+          <li><button type="button" class="ingrediente" data-bloque="cierre"><b>Conclusión</b><span>Qué tienen en común</span>${icono("siguiente")}</button></li>
+        </ul>`);
+      extra.querySelectorAll("[data-bloque]").forEach((b) =>
+        b.addEventListener("click", () => irA(PASOS.findIndex((q) => q.bloque === b.dataset.bloque))));
       const rep = new Reproductor(pie, { pistas: [{ historia: H.exp1, cuadricula: p.cuadricula }], intervalo: VELOCIDAD_INCENDIO, bucle: true });
       rep.reproducir();
       return rep;
@@ -274,11 +296,11 @@ const PASOS = [
   {
     bloque: "incendio",
     titulo: "¿Qué es un autómata celular?",
+    idea: "Reglas locales simples producen un comportamiento global.",
     texto: [
-      "Una cuadrícula de celdas que cambia por turnos. Cada turno se llama <b>generación</b>: en cada una, todas las celdas cambian a la vez mirando solo a sus vecinas. Se arma con cuatro ingredientes:",
+      "Una cuadrícula que cambia por turnos, llamados <b>generaciones</b>. Se arma con cuatro ingredientes:",
     ],
-    rotulo: { clave: "Idea clave", frase: "Reglas locales simples producen un comportamiento global" },
-    figura: "Figura 2 · El bosque: una cuadrícula de 10 × 10 = 100 celdas",
+    figura: "Figura 2 · El bosque, de 10 × 10 celdas",
     leyenda: "incendio",
     montar({ escena, extra, irA }) {
       const [p] = paneles(escena, [{ nombre: "Bosque de 10 por 10", tipo: "incendio", tamano: 10 }]);
@@ -288,7 +310,7 @@ const PASOS = [
           <li><div class="ingrediente"><b>Espacio celular</b><span>La cuadrícula: 10 × 10 celdas.</span></div></li>
           <li><button type="button" class="ingrediente" data-ir="2"><b>Estados</b><span>Lo que puede ser cada celda.</span>${icono("siguiente")}</button></li>
           <li><button type="button" class="ingrediente" data-ir="3"><b>Vecindad</b><span>A qué celdas mira cada una.</span>${icono("siguiente")}</button></li>
-          <li><button type="button" class="ingrediente" data-ir="4"><b>Reglas</b><span>Cómo cambia según sus vecinas.</span>${icono("siguiente")}</button></li>
+          <li><button type="button" class="ingrediente" data-ir="4"><b>Reglas</b><span>Cómo cambia cada celda.</span>${icono("siguiente")}</button></li>
         </ol>`);
       extra.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => irA(Number(b.dataset.ir))));
     },
@@ -298,8 +320,8 @@ const PASOS = [
   {
     bloque: "incendio",
     titulo: "Los estados",
-    texto: ["Cada celda del bosque es una de estas cuatro cosas. <b>Toca un estado</b> para ver dónde está en la cuadrícula."],
-    rotulo: { clave: "Al empezar", frase: "80 árboles sanos · 10 vacíos · 9 quemados · 1 en llamas" },
+    idea: "Cada celda del bosque está en uno de cuatro estados.",
+    texto: ["<b>Toca un estado</b> para ver dónde está en la cuadrícula."],
     figura: "Figura 3 · El bosque al empezar (generación 0)",
     montar({ escena, extra }) {
       const [p] = paneles(escena, [{ nombre: "Bosque al empezar", tipo: "incendio", tamano: 10 }]);
@@ -312,11 +334,11 @@ const PASOS = [
   {
     bloque: "incendio",
     titulo: "La vecindad",
+    idea: "Cada celda solo mira a sus vecinas inmediatas.",
     texto: [
-      "Cada celda solo mira a sus vecinas inmediatas. <b>Toca cualquier celda</b> para ver a quién mira.",
+      "<b>Toca cualquier celda</b> para ver a quién mira. Moore incluye las diagonales; Von Neumann no.",
       "En los bordes no hay nada afuera, por eso una celda de la esquina tiene menos vecinas.",
     ],
-    rotulo: { clave: "Vecindad", frase: "Moore mira 8 vecinas (con diagonales); Von Neumann solo 4" },
     figura: "Figura 4 · La celda marcada y sus vecinas",
     leyenda: "incendio",
     montar({ escena, extra }) {
@@ -324,8 +346,8 @@ const PASOS = [
       p.cuadricula.pintar(H.exp1[0]);
       extra.insertAdjacentHTML("beforeend", `
         <div class="selector" role="radiogroup" aria-label="Tipo de vecindad">
-          <button type="button" role="radio" aria-checked="true" data-v="moore"><b>Moore</b><span>8 vecinas, con diagonales</span></button>
-          <button type="button" role="radio" aria-checked="false" data-v="vn"><b>Von Neumann</b><span>4 vecinas, sin diagonales</span></button>
+          <button type="button" role="radio" aria-checked="true" data-v="moore"><b>Moore</b><span>8 vecinas</span></button>
+          <button type="button" role="radio" aria-checked="false" data-v="vn"><b>Von Neumann</b><span>4 vecinas</span></button>
         </div>
         <div class="nota" aria-live="polite"></div>`);
       const nota = extra.querySelector(".nota");
@@ -365,11 +387,10 @@ const PASOS = [
   {
     bloque: "incendio",
     titulo: "Las reglas",
+    idea: "Todas las celdas cambian al mismo tiempo.",
     texto: [
-      "Todas las celdas cambian <b>al mismo tiempo</b>. Usa <b>Paso</b> para avanzar una generación y <b>toca una celda</b>.",
-    ],
-    rotulo: { clave: "Regla 1", frase: "Un árbol sano se incendia si al menos 1 vecino está en llamas" },
-    figura: "Figura 5 · Las reglas, una generación a la vez (lo que cambia queda remarcado)",
+          ],
+    figura: "Figura 5 · Las reglas, paso a paso",
     leyenda: "incendio",
     montar({ escena, pie, extra }) {
       const [p] = paneles(escena, [{ nombre: "Bosque", tipo: "incendio", tamano: 10 }]);
@@ -387,9 +408,9 @@ const PASOS = [
   {
     bloque: "incendio",
     titulo: "Experimento 1: vacíos repartidos al azar",
-    texto: ["Los 10 espacios vacíos y los 9 árboles quemados están repartidos al azar por el bosque. Cada celda mira a sus 8 vecinas (Moore)."],
-    rotulo: { clave: "Experimento 1", frase: "Con los vacíos dispersos, el fuego rodea los huecos" },
-    figura: "Figura 6 · Experimento 1 · Vecindad de Moore (8 vecinas)",
+    idea: "Con los vacíos dispersos, el fuego rodea los huecos.",
+    texto: ["Los 10 vacíos y los 9 quemados están repartidos al azar. Cada celda mira a sus 8 vecinas (Moore)."],
+    figura: "Figura 6 · Experimento 1",
     leyenda: "incendio",
     montar({ escena, pie, extra }) {
       const [p] = paneles(escena, [{ nombre: "Experimento 1", tipo: "incendio", tamano: 10 }]);
@@ -406,9 +427,9 @@ const PASOS = [
   {
     bloque: "incendio",
     titulo: "Experimento 2: la forma de los vacíos",
-    texto: ["Los <b>mismos 10 espacios vacíos</b>, agrupados de dos formas: un claro de 2 × 5 celdas o una franja que cruza todo el bosque."],
-    rotulo: { clave: "Cortafuegos", frase: "El fuego no puede saltar una columna vacía continua" },
-    figura: "Figura 7 · Experimento 2 · Las dos simulaciones avanzan juntas",
+    idea: "El fuego no puede saltar una columna vacía continua.",
+    texto: ["Los <b>mismos 10 espacios vacíos</b>, en dos formas: un claro de 2&nbsp;×&nbsp;5 o una franja que cruza el bosque."],
+    figura: "Figura 7 · Experimento 2, lado a lado",
     leyenda: "incendio",
     montar({ escena, pie, extra }) {
       const [a, b] = paneles(escena, [
@@ -434,9 +455,9 @@ const PASOS = [
   {
     bloque: "incendio",
     titulo: "Experimento 3: vecindad de Von Neumann",
-    texto: ["El mismo bosque del Experimento 1, pero cada celda mira solo a <b>4 vecinas</b> (arriba, abajo, izquierda y derecha). Fíjate en la forma que toma el fuego."],
-    rotulo: { clave: "Velocidad", frase: "Sin diagonales, el fuego avanza en rombo y tarda más" },
-    figura: "Figura 8 · El mismo bosque con dos vecindades distintas",
+    idea: "El fuego avanza en rombo y tarda más.",
+    texto: ["El mismo bosque del Experimento 1, pero cada celda mira solo a <b>4 vecinas</b>, sin diagonales."],
+    figura: "Figura 8 · Dos vecindades, lado a lado",
     leyenda: "incendio",
     montar({ escena, pie, extra }) {
       const [a, b] = paneles(escena, [
@@ -461,11 +482,11 @@ const PASOS = [
   {
     bloque: "incendio",
     titulo: "Resultados del incendio",
+    idea: "Con los mismos 10 vacíos, la ubicación decide cuánto se quema.",
     texto: [
       "Solo la franja salvó árboles. En nuestro bosque, la vecindad cambió la <b>velocidad</b> del fuego, pero no el resultado final.",
-      "Con los mismos 10 vacíos, <b>dónde están</b> decide cuánto se quema. Lo repetimos con 100 bosques al azar: la franja salvó siempre de 33 a 40 árboles; el bloque, ninguno.",
+      "Lo repetimos con 100 bosques al azar: la franja salvó siempre de 33 a 40 árboles; el bloque, ninguno.",
     ],
-    rotulo: { clave: "Conclusión 1", frase: "Con los mismos 10 vacíos, la ubicación decide cuánto se quema" },
     figura: "Figura 9 · Cómo terminó cada experimento",
     leyenda: "incendio",
     montar({ escena }) {
@@ -488,20 +509,15 @@ const PASOS = [
   {
     bloque: "rumores",
     titulo: "Nuestro escenario: una noticia falsa",
+    idea: "Creer un rumor cuesta menos que desmentirlo.",
     texto: [
-      "Ahora cada celda es una persona: una cuadrícula de 20 × 20 son <b>400 personas</b>. El rumor nace en un grupo de 3, como un chat. Cada persona habla con sus 8 vecinas.",
+      "Son <b>400 personas</b> y el rumor nace en un grupo de 3. Basta <b>1 vecino</b> para creerlo; hacen falta <b>3</b> para desmentirlo.",
     ],
-    rotulo: { clave: "La idea", frase: "La mentira viaja más rápido que la verdad" },
     figura: "Figura 10 · La población al empezar (Caso 3)",
     montar({ escena, extra }) {
       const [p] = paneles(escena, [{ nombre: "Población de 20 por 20", tipo: "rumor", tamano: 20 }]);
       p.cuadricula.pintar(H.caso3[0]);
       leyenda(extra, "rumor", [p.cuadricula], H.caso3[0]);
-      extra.insertAdjacentHTML("beforeend", `
-        <dl class="contraste">
-          <div><dt>${muestra("rumor", AC.DIFUSOR)} La mentira</dt><dd>basta con que <b>1 vecino</b> te la cuente para creerla</dd></div>
-          <div><dt>${muestra("rumor", AC.VERIFICADOR)} La verdad</dt><dd>hacen falta <b>3 vecinos</b> que la confirmen</dd></div>
-        </dl>`);
     },
   },
 
@@ -509,9 +525,9 @@ const PASOS = [
   {
     bloque: "rumores",
     titulo: "Las reglas del rumor",
-    texto: ["Cada persona cuenta cuántos vecinos <b>difunden</b> el rumor y cuántos lo <b>desmienten</b>. Usa <b>Paso</b> y <b>toca una persona</b>."],
-    rotulo: { clave: "Regla clave", frase: "1 vecino basta para creer; hacen falta 3 para desmentir" },
-    figura: "Figura 11 · Las reglas del rumor, una generación a la vez",
+    idea: "Basta 1 vecino para creer; hacen falta 3 para desmentir.",
+    texto: [],
+    figura: "Figura 11 · Las reglas, paso a paso",
     leyenda: "rumor",
     montar({ escena, pie, extra }) {
       const [p] = paneles(escena, [{ nombre: "Población", tipo: "rumor", tamano: 20 }]);
@@ -530,29 +546,29 @@ const PASOS = [
   {
     bloque: "rumores",
     titulo: "Tres casos, el mismo rumor",
+    idea: "Aquí, los mismos 20 verificadores rinden más si están juntos.",
     texto: [
-      "El rumor nace siempre en el mismo lugar. Lo que cambia es si hay verificadores y <b>cómo están organizados</b>: los casos 2 y 3 tienen exactamente 20.",
+      "El rumor nace siempre en el mismo lugar. Cambia si hay verificadores y <b>cómo se organizan</b>.",
     ],
-    rotulo: { clave: "Comparación", frase: "Aquí, los mismos 20 verificadores rinden más si están juntos" },
-    figura: "Figura 12 · Los tres casos avanzan juntos",
+    figura: "Figura 12 · Los tres casos, lado a lado",
     leyenda: "rumor",
     ancho: true,
     montar({ escena, pie, extra }) {
       const casos = [
-        { h: H.caso1, etiqueta: "Caso 1 · Sin verificadores", columna: "Caso 1" },
-        { h: H.caso2, etiqueta: "Caso 2 · 20 dispersos", columna: "Caso 2" },
-        { h: H.caso3, etiqueta: "Caso 3 · 20 agrupados", columna: "Caso 3" },
+        { h: H.caso1, etiqueta: "Caso 1 · Sin verificadores" },
+        { h: H.caso2, etiqueta: "Caso 2 · 20 dispersos" },
+        { h: H.caso3, etiqueta: "Caso 3 · 20 agrupados" },
       ];
       const ps = paneles(escena, casos.map((c) => ({
         nombre: c.etiqueta, etiqueta: c.etiqueta, tipo: "rumor", tamano: 20, cifra: "compartió el rumor" })));
       const acumulados = casos.map((c) => acumuladoDifusores(c.h));
-      const actualizar = marcadorComparado(extra, "rumor", casos.map((c) => ({ nombre: c.columna, historia: c.h })));
+      const conteos = ps.map((q) => conteoBajo(q.panel, "rumor"));
       const mostrarFin = resultado(extra, `<p>Un verificador solo no convence a nadie; <b>un grupo sí</b>.</p>`);
       return new Reproductor(pie, {
         pistas: casos.map((c, i) => ({ historia: c.h, cuadricula: ps[i].cuadricula })),
         intervalo: VELOCIDAD_RUMOR,
         alCambiar: (gen, fin) => {
-          actualizar(gen);
+          conteos.forEach((actualizar, i) => actualizar(enGen(casos[i].h, gen)));
           ps.forEach((p, i) => (p.cifra.textContent = pct(enGen(acumulados[i], gen), 400)));
           mostrarFin(fin);
         },
@@ -564,11 +580,11 @@ const PASOS = [
   {
     bloque: "rumores",
     titulo: "Resultados del rumor",
+    idea: "Con la misma cantidad, agruparse suele ser mejor.",
     texto: [
       "Sin verificadores, el rumor llega a todos. Con los mismos 20, juntarlos baja la difusión del 67 % al 45,5 %.",
       "Lo repetimos con 100 sorteos: agrupar fue mejor en <b>93 de 100</b>. Depende de un supuesto del modelo: que la verdad necesite 3 vecinos. Con 2, la ventaja desaparece.",
     ],
-    rotulo: { clave: "Conclusión 2", frase: "Con la misma cantidad, organizarse suele ser mejor" },
     figura: "Figura 13 · Cómo terminó cada caso",
     leyenda: "rumor",
     montar({ escena }) {
@@ -590,13 +606,12 @@ const PASOS = [
   {
     bloque: "cierre",
     titulo: "Con la misma cantidad, la ubicación cambia el resultado",
+    idea: "En los dos modelos, lo que cambió fue dónde están los elementos.",
     texto: [
-      "En los dos modelos usamos la misma cantidad de elementos y cambió el resultado según <b>dónde están</b>.",
       "Con los vacíos en bloque no se salva ningún árbol; con verificadores dispersos, el rumor llegó al 67 %.",
       "En nuestro modelo, un grupo de verificadores juntos puede actuar como un <b>cortafuegos</b> contra el rumor.",
     ],
-    rotulo: { clave: "¿Preguntas?", frase: "Gracias · Parcial 3 · Autómatas celulares" },
-    figura: "Figura 14 · Cómo terminaron la franja cortafuegos y los verificadores agrupados",
+    figura: "Figura 14 · Estado final de los dos modelos",
     montar({ escena }) {
       const [a, b] = paneles(escena, [
         { nombre: "Experimento 2B, estado final", etiqueta: "Incendio · Vacíos en franja", tipo: "incendio", tamano: 10, cifra: "árboles salvados" },

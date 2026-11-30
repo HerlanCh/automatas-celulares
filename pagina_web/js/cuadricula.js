@@ -135,11 +135,11 @@ class Reproductor {
     this.el = document.createElement("div");
     this.el.className = "reproductor";
     this.el.innerHTML = `
-      <button type="button" class="boton boton--primario" data-accion="alternar" title="Reproducir o pausar (Espacio)">
+      <button type="button" class="boton" data-accion="alternar" title="Reproducir o pausar (Espacio)">
         ${icono("reproducir")}<span>Reproducir</span></button>
-      <button type="button" class="boton" data-accion="paso" title="Avanzar una sola generación (tecla punto)">
+      <button type="button" class="boton boton--suave" data-accion="paso" title="Avanzar una sola generación (tecla punto)">
         ${icono("paso")}<span>Paso</span></button>
-      <button type="button" class="boton boton--icono" data-accion="reiniciar" title="Volver a la generación 0 (tecla R)" aria-label="Volver a la generación 0">
+      <button type="button" class="boton boton--suave boton--icono" data-accion="reiniciar" title="Volver a la generación 0 (tecla R)" aria-label="Volver a la generación 0">
         ${icono("reiniciar")}</button>
       <label class="linea-tiempo">
         <span class="solo-lector">Generación</span>
@@ -217,8 +217,6 @@ class Reproductor {
       ? `${icono("pausa")}<span>Pausar</span>`
       : `${icono("reproducir")}<span>Reproducir</span>`;
     this.botonAlternar.setAttribute("aria-pressed", reproduciendo);
-    // avisa a la página (el punto de "En vivo" se enciende mientras corre)
-    document.dispatchEvent(new CustomEvent("reproduccion", { detail: reproduciendo }));
   }
 
   destruir() {
