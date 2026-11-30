@@ -67,11 +67,7 @@ Para explicarlo, sigan este orden:
 1. **`reglas.js` es el autómata.** Tiene las mismas funciones que Python: `contarVecinos`, `siguienteIncendio`, `siguienteRumor`. Cada regla del enunciado es un `if`. La nueva generación se escribe en una **copia**, para que todas las celdas cambien al mismo tiempo.
 2. **`datos.js` sale de Python.** JavaScript y Python generan números aleatorios distintos aunque usen la misma semilla. Por eso copiamos las cuadrículas iniciales que arma Python, y la página da exactamente los mismos resultados que el informe.
 3. **`cuadricula.js` solo dibuja.** Cada celda es un cuadrado con el color y el ícono de su estado. El reproductor guarda todas las generaciones en una lista (`historia`) y muestra una por una.
-4. **`pasos.js` es el guion.** Para cambiar un texto o el nombre del equipo, se edita este archivo.
-
-### Cambiar el nombre del equipo
-
-En `js/pasos.js`, paso 01, reemplacen `[Integrantes del equipo]` por los nombres.
+4. **`pasos.js` es el guion.** Para cambiar un texto, se edita este archivo.
 
 ### Si cambian el código Python
 

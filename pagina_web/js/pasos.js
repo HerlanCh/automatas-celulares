@@ -259,7 +259,7 @@ const PASOS = [
     texto: [
       "Dos fenómenos que se propagan de vecino en vecino. Los simulamos con <b>autómatas celulares</b>, y aquí corren en vivo con las mismas reglas y los mismos números de nuestro código en Python.",
     ],
-    rotulo: { clave: "Edición especial", frase: "Parcial 3 · Modelado y Simulación · [Integrantes del equipo]" },
+    rotulo: { clave: "Edición especial", frase: "Parcial 3 · Modelado y Simulación" },
     figura: "Figura 1 · Experimento 1 del incendio, en vivo",
     leyenda: "incendio",
     montar({ escena, pie, extra }) {
