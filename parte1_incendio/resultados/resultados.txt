@@ -1,0 +1,6 @@
+RESULTADOS - INCENDIO FORESTAL
+Experimento                                         Gen.  Quemados  Salvados  % perdido
+Experimento 1: distribución uniforme                   8        81         0     100.0%
+Experimento 2A: vacíos agrupados en un bloque          8        81         0     100.0%
+Experimento 2B: vacíos agrupados en una franja         6        45        36      55.6%
+Experimento 3: vecindad de Von Neumann                13        81         0     100.0%

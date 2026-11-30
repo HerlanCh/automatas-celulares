@@ -1,0 +1,5 @@
+RESULTADOS - PROPAGACIÓN DE RUMORES (400 personas)
+Caso                                      Gen.  Compartieron       %  Pico difus.  Verif. final
+Caso 1: sin verificadores                   17           400  100.0%           76             0
+Caso 2: 20 verificadores dispersos          19           268   67.0%           42           150
+Caso 3: 20 verificadores agrupados          22           182   45.5%           48           243

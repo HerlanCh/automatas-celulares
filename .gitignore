@@ -1,0 +1,11 @@
+# No se publica: documentos del equipo, respaldos y archivos de trabajo
+*.docx
+*.pptx
+GUIA_DEFENSA.md
+PRODUCT.md
+DESIGN.md
+respaldo_antes_de_corregir/
+.impeccable/
+__pycache__/
+*.pyc
+~$*
