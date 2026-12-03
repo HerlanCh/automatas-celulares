@@ -32,6 +32,7 @@ const BLOQUES = [
 
 let actual = -1;
 let reproductor = null; // el reproductor del paso actual (si tiene)
+let limpiar = null;     // qué detener al salir del paso (animaciones que corren solas)
 
 // Nombres cortos para la leyenda que acompaña a cada figura
 const LEYENDA_CORTA = {
@@ -82,7 +83,8 @@ function armarBarra() {
 /* --------------------------- mostrar paso -------------------------- */
 function irA(indice) {
   if (indice < 0 || indice >= PASOS.length || indice === actual) return;
-  if (reproductor) reproductor.destruir();
+  if (limpiar) limpiar();
+  limpiar = null;
   reproductor = null;
   foco.salir = null; // el foco del paso anterior ya no existe
   actual = indice;
@@ -108,6 +110,7 @@ function irA(indice) {
   el.estudio.classList.toggle("estudio--ancho", Boolean(paso.ancho));
   const devuelto = paso.montar({ escena: el.escena, pie: el.pie, extra: el.extra, irA });
   reproductor = devuelto instanceof Reproductor ? devuelto : null;
+  if (devuelto && typeof devuelto.destruir === "function") limpiar = () => devuelto.destruir();
   el.pie.hidden = !reproductor;
 
   // 4. barra superior, botones y dirección (#paso-5)

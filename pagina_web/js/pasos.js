@@ -335,12 +335,14 @@ const PASOS = [
     titulo: "Un incendio y una noticia falsa",
     idea: "Dos fenómenos que se propagan de vecino en vecino.",
     texto: [
-      "Los simulamos con <b>autómatas celulares</b>, con las mismas reglas y los mismos números de nuestro código en Python.",
+      "Primero un <b>incendio forestal</b> y después una <b>noticia falsa</b>. Los dos los simulamos con autómatas celulares, con las mismas reglas y números de nuestro código en Python.",
     ],
-    figura: "Figura 1 · Experimento 1 del incendio",
-    leyenda: "incendio",
-    montar({ escena, pie, extra, irA }) {
-      const [p] = paneles(escena, [{ nombre: "Bosque de 10 por 10", tipo: "incendio", tamano: 10 }]);
+    figura: "Figura 1 · Los dos temas de la presentación",
+    montar({ escena, extra, irA }) {
+      const [fuego, rumor] = paneles(escena, [
+        { nombre: "Incendio forestal", etiqueta: "1 · Incendio forestal", tipo: "incendio", tamano: 10 },
+        { nombre: "Noticias falsas", etiqueta: "2 · Noticias falsas", tipo: "rumor", tamano: 20 },
+      ]);
       extra.insertAdjacentHTML("beforeend", `
         <ul class="indice">
           <li><button type="button" class="ingrediente" data-bloque="incendio"><b>Incendio forestal</b><span>Las reglas y tres experimentos</span>${icono("siguiente")}</button></li>
@@ -349,9 +351,15 @@ const PASOS = [
         </ul>`);
       extra.querySelectorAll("[data-bloque]").forEach((b) =>
         b.addEventListener("click", () => irA(PASOS.findIndex((q) => q.bloque === b.dataset.bloque))));
-      const rep = new Reproductor(pie, { pistas: [{ historia: H.exp1, cuadricula: p.cuadricula }], intervalo: VELOCIDAD_INCENDIO, bucle: true });
-      rep.reproducir();
-      return rep;
+      // Las dos simulaciones corren solas, cada una a su ritmo y sin botones
+      // (sus controles se crean en un elemento que no se muestra).
+      const sinControles = document.createElement("div");
+      const animaciones = [
+        new Reproductor(sinControles, { pistas: [{ historia: H.exp1, cuadricula: fuego.cuadricula }], intervalo: VELOCIDAD_INCENDIO, bucle: true }),
+        new Reproductor(sinControles, { pistas: [{ historia: H.caso3, cuadricula: rumor.cuadricula }], intervalo: VELOCIDAD_RUMOR, bucle: true }),
+      ];
+      animaciones.forEach((a) => a.reproducir());
+      return { destruir: () => animaciones.forEach((a) => a.destruir()) }; // se detienen al cambiar de paso
     },
   },
 
