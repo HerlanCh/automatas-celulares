@@ -8,7 +8,7 @@ Dos modelos de propagación hechos con autómatas celulares, con una página int
 
 | Carpeta | Qué contiene |
 |---|---|
-| `pagina_web/` | Página interactiva de 14 pasos (HTML, CSS y JavaScript, sin dependencias) |
+| `pagina_web/` | Página interactiva de 15 pasos (HTML, CSS y JavaScript, sin dependencias) |
 | `parte1_incendio/` | Incendio forestal en una cuadrícula de 10 × 10 (Python) |
 | `parte2_rumores/` | Propagación de una noticia falsa en una cuadrícula de 20 × 20 (Python) |
 | `prueba_semillas.py` | Repite los experimentos con 100 semillas |

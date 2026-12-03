@@ -19,13 +19,13 @@ Recomendado: Chrome o Edge en pantalla completa (tecla **F11**).
 
 También se puede hacer clic en las marcas de la barra superior para saltar a un paso, o en *Incendio forestal / Noticias falsas / Conclusión* para saltar a un bloque.
 
-**Inspector de celdas:** en los pasos 5 y 11 (reglas) se puede **tocar cualquier celda**. El panel derecho explica en palabras qué le pasará y por qué. Por ejemplo: *"Árbol sano → Árbol en llamas. Regla 1: tiene 1 vecino en llamas, así que se incendia"*, o *"Regla 1a: 3 vecinos le cuentan el rumor y nadie lo desmiente, así que se lo cree"*.
+**Inspector de celdas:** en los pasos 5 y 12 (reglas) se puede **tocar cualquier celda**. El panel derecho explica en palabras qué le pasará y por qué. Por ejemplo: *"Árbol sano → Árbol en llamas. Regla 1: tiene 1 vecino en llamas, así que se incendia"*, o *"Regla 1a: 3 vecinos le cuentan el rumor y nadie lo desmiente, así que se lo cree"*.
 
 Para salir de la selección: tecla **Esc**, tocar otra vez la misma celda o estado, o hacer clic fuera de la cuadrícula.
 
 Junto al título de cada figura hay una **leyenda de colores**, así siempre se sabe qué significa cada color. Cuando una celda cambia de estado da un pequeño salto, para que se vea por dónde avanza el fuego o el rumor.
 
-## Los 14 pasos
+## Los 15 pasos
 
 | Paso | Qué muestra |
 |---|---|
@@ -34,15 +34,16 @@ Junto al título de cada figura hay una **leyenda de colores**, así siempre se 
 | 3 | Los 4 estados del bosque (tocar uno filtra la cuadrícula) |
 | 4 | Vecindad de Moore o Von Neumann (tocar una celda muestra a quién mira) |
 | 5 | Las reglas, generación a generación, con el inspector de celdas |
-| 6 | Experimento 1: distribución uniforme |
-| 7 | Experimento 2: vacíos en bloque o en franja, lado a lado |
-| 8 | Experimento 3: Moore o Von Neumann, lado a lado |
-| 9 | Tabla de resultados del incendio |
-| 10 | Escenario propio: la noticia falsa (estados e idea clave) |
-| 11 | Reglas del rumor con el inspector de celdas |
-| 12 | Los tres casos de rumor, lado a lado |
-| 13 | Tabla de resultados del rumor |
-| 14 | Conclusión: con la misma cantidad, la ubicación cambia el resultado |
+| 6 | Así está programado: el código Python del incendio, pieza por pieza |
+| 7 | Experimento 1: distribución uniforme |
+| 8 | Experimento 2: vacíos en bloque o en franja, lado a lado |
+| 9 | Experimento 3: Moore o Von Neumann, lado a lado |
+| 10 | Tabla de resultados del incendio |
+| 11 | Escenario propio: la noticia falsa (estados e idea clave) |
+| 12 | Reglas del rumor con el inspector de celdas |
+| 13 | Los tres casos de rumor, lado a lado |
+| 14 | Tabla de resultados del rumor |
+| 15 | Conclusión: con la misma cantidad, la ubicación cambia el resultado |
 
 ## Cómo está hecho el código (para explicarlo)
 
@@ -56,7 +57,7 @@ pagina_web/
 │   ├── datos.js        cuadrículas iniciales copiadas de Python (archivo generado)
 │   ├── reglas.js       EL AUTÓMATA: estados, vecindades y reglas, igual que en Python
 │   ├── cuadricula.js   dibuja la cuadrícula y el reproductor (Reproducir / Paso / Reiniciar)
-│   ├── pasos.js        el guion: título, texto y simulación de cada uno de los 14 pasos
+│   ├── pasos.js        el guion: título, texto y simulación de cada uno de los 15 pasos
 │   └── app.js          navegación entre pasos y teclado
 └── herramientas/
     └── exportar_datos.py   vuelve a generar js/datos.js desde el código Python

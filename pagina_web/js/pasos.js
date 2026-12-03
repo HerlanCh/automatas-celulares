@@ -245,6 +245,69 @@ function pizarraResultados(escena, tipo, filas) {
   escena.append(pizarra);
 }
 
+/* Código Python real (copiado de parte1_incendio/incendio_forestal.py
+   con sus números de línea). Lo genera una herramienta: no editar a mano. */
+const CODIGO_INCENDIO = {"archivo": "parte1_incendio/incendio_forestal.py", "funciones": {"contar": {"inicio": 70, "lineas": ["def contar_vecinos(bosque, fila, col, estado_buscado, vecindad):", "    \"\"\"Cuenta cuántos vecinos de la celda (fila, col) están en 'estado_buscado'.\"\"\"", "    total = 0", "    for df, dc in vecindad:", "        f = fila + df", "        c = col + dc", "        # Borde fijo: lo que está fuera de la cuadrícula no existe (no se cuenta)", "        if 0 <= f < TAMANO and 0 <= c < TAMANO:", "            if bosque[f, c] == estado_buscado:", "                total += 1", "    return total"]}, "siguiente": {"inicio": 89, "lineas": ["def siguiente_generacion(bosque, vecindad):", "    nuevo = bosque.copy()", "", "    for fila in range(TAMANO):", "        for col in range(TAMANO):", "            estado = bosque[fila, col]", "", "            # Regla 1: SI es SANO y tiene >= 1 vecino INCENDIADO -> INCENDIADO", "            if estado == SANO:", "                if contar_vecinos(bosque, fila, col, INCENDIADO, vecindad) >= 1:", "                    nuevo[fila, col] = INCENDIADO", "", "            # Regla 2: SI es INCENDIADO -> QUEMADO", "            elif estado == INCENDIADO:", "                nuevo[fila, col] = QUEMADO", "", "            # Reglas 3 y 4: QUEMADO y VACÍO se quedan igual (no hacemos nada)", "", "    return nuevo"]}, "simular": {"inicio": 110, "lineas": ["def simular(bosque_inicial, vecindad):", "    \"\"\"Avanza generación por generación hasta que ya no queda fuego.\"\"\"", "    historia = [bosque_inicial]", "    while np.any(historia[-1] == INCENDIADO):", "        historia.append(siguiente_generacion(historia[-1], vecindad))", "    return historia"]}}};
+
+/** Colorea una línea de Python: palabras clave, textos, constantes, números y comentarios. */
+function colorearPython(linea) {
+  const escapar = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const corte = linea.indexOf("#");
+  const codigo = corte >= 0 ? linea.slice(0, corte) : linea;
+  const comentario = corte >= 0 ? `<span class="py-comentario">${escapar(linea.slice(corte))}</span>` : "";
+  const partes = codigo.split(/("""[^"]*"""|"[^"]*"|'[^']*')/); // separa los textos entre comillas
+  const html = partes.map((parte, i) => (i % 2 === 1
+    ? `<span class="py-texto">${escapar(parte)}</span>`
+    : escapar(parte)
+      .replace(/\b(def|for|in|if|elif|else|return|while|and|or|not)\b/g, '<span class="py-clave">$1</span>')
+      .replace(/(<span class="py-clave">def<\/span>\s+)(\w+)/, '$1<span class="py-funcion">$2</span>')
+      .replace(/\b([A-Z][A-Z_]{2,})\b/g, '<span class="py-constante">$1</span>')
+      .replace(/\b(\d+)\b/g, '<span class="py-numero">$1</span>'))).join("");
+  return html + comentario;
+}
+
+/**
+ * Muestra código y una lista de "piezas": al elegir una pieza se ve su función
+ * y se resaltan sus líneas. piezas: [{ titulo, texto, funcion, lineas: [números] }]
+ */
+function mostrarCodigo(escena, extra, codigo, piezas) {
+  escena.classList.add("escena--codigo");
+  const panel = document.createElement("div");
+  panel.className = "codigo";
+  panel.innerHTML = `<p class="codigo__archivo"></p><pre class="codigo__pre"><code></code></pre>`;
+  escena.append(panel);
+
+  const lista = document.createElement("ol");
+  lista.className = "ingredientes piezas";
+  lista.innerHTML = piezas.map((pz, i) => `<li><button type="button" class="ingrediente" data-i="${i}" aria-pressed="false">
+      <b>${pz.titulo}</b><span>${pz.texto}</span></button></li>`).join("");
+  extra.append(lista);
+
+  let funcionVisible = null;
+  const elegir = (i) => {
+    const pieza = piezas[i];
+    const fn = codigo.funciones[pieza.funcion];
+    if (funcionVisible !== pieza.funcion) {
+      funcionVisible = pieza.funcion;
+      const nombre = fn.lineas[0].match(/def (\w+)/)[1];
+      panel.querySelector(".codigo__archivo").innerHTML = `${codigo.archivo} · <b>${nombre}()</b>`;
+      panel.querySelector("code").innerHTML = fn.lineas.map((linea, k) =>
+        `<span class="codigo__linea" data-n="${fn.inicio + k}"><span class="codigo__num">${fn.inicio + k}</span>${colorearPython(linea) || " "}</span>`).join("");
+      if (!sinMovimiento.matches) {
+        panel.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT });
+      }
+    }
+    panel.querySelectorAll(".codigo__linea").forEach((l) =>
+      l.classList.toggle("resaltada", pieza.lineas.includes(Number(l.dataset.n))));
+    lista.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.i) === i)));
+  };
+  lista.addEventListener("click", (evento) => {
+    const boton = evento.target.closest("button");
+    if (boton) elegir(Number(boton.dataset.i));
+  });
+  elegir(0);
+}
+
 /** Personas que en algún momento fueron difusoras, generación por generación. */
 function acumuladoDifusores(historia) {
   const alguna = historia[0].map((fila) => fila.map(() => false));
@@ -262,7 +325,7 @@ function acumuladoDifusores(historia) {
 const arboles = (n) => `${n} ${n === 1 ? "árbol" : "árboles"}`;
 
 /* ---------------------------------------------------------------------
-   LOS 14 PASOS
+   LOS 15 PASOS
    --------------------------------------------------------------------- */
 
 const PASOS = [
@@ -407,10 +470,31 @@ const PASOS = [
   // ---------------------------------------------------------------- 06
   {
     bloque: "incendio",
+    titulo: "Así está programado",
+    idea: "Cuatro piezas de código hacen funcionar todo el autómata.",
+    texto: ["Es el código real del proyecto, en Python. <b>Toca cada pieza</b> para ver sus líneas."],
+    figura: "Figura 6 · El código del incendio",
+    montar({ escena, extra }) {
+      mostrarCodigo(escena, extra, CODIGO_INCENDIO, [
+        { titulo: "Contar vecinos", funcion: "contar", lineas: [73, 74, 75, 76, 77, 78, 79],
+          texto: "Recorre las 8 vecinas. Si una cae fuera de la cuadrícula, no se cuenta: así funciona el borde." },
+        { titulo: "Trabajar sobre una copia", funcion: "siguiente", lineas: [90],
+          texto: "Se lee la generación actual y se escribe en una copia, para que todas las celdas cambien a la vez." },
+        { titulo: "Un if por regla", funcion: "siguiente", lineas: [96, 97, 98, 99, 101, 102, 103, 105],
+          texto: "Sano con un vecino en llamas se incendia; en llamas queda quemado; lo demás no cambia." },
+        { titulo: "Repetir hasta el final", funcion: "simular", lineas: [112, 113, 114],
+          texto: "Aplica las reglas una y otra vez mientras quede fuego, y guarda cada generación." },
+      ]);
+    },
+  },
+
+  // ---------------------------------------------------------------- 07
+  {
+    bloque: "incendio",
     titulo: "Experimento 1: vacíos repartidos al azar",
     idea: "Con los vacíos dispersos, el fuego rodea los huecos.",
     texto: ["Los 10 vacíos y los 9 quemados están repartidos al azar. Cada celda mira a sus 8 vecinas (Moore)."],
-    figura: "Figura 6 · Experimento 1",
+    figura: "Figura 7 · Experimento 1",
     leyenda: "incendio",
     montar({ escena, pie, extra }) {
       const [p] = paneles(escena, [{ nombre: "Experimento 1", tipo: "incendio", tamano: 10 }]);
@@ -423,13 +507,13 @@ const PASOS = [
     },
   },
 
-  // ---------------------------------------------------------------- 07
+  // ---------------------------------------------------------------- 08
   {
     bloque: "incendio",
     titulo: "Experimento 2: la forma de los vacíos",
     idea: "El fuego no puede saltar una columna vacía continua.",
     texto: ["Los <b>mismos 10 espacios vacíos</b>, en dos formas: un claro de 2&nbsp;×&nbsp;5 o una franja que cruza el bosque."],
-    figura: "Figura 7 · Experimento 2, lado a lado",
+    figura: "Figura 8 · Experimento 2, lado a lado",
     leyenda: "incendio",
     montar({ escena, pie, extra }) {
       const [a, b] = paneles(escena, [
@@ -451,13 +535,13 @@ const PASOS = [
     },
   },
 
-  // ---------------------------------------------------------------- 08
+  // ---------------------------------------------------------------- 09
   {
     bloque: "incendio",
     titulo: "Experimento 3: vecindad de Von Neumann",
     idea: "El fuego avanza en rombo y tarda más.",
     texto: ["El mismo bosque del Experimento 1, pero cada celda mira solo a <b>4 vecinas</b>, sin diagonales."],
-    figura: "Figura 8 · Dos vecindades, lado a lado",
+    figura: "Figura 9 · Dos vecindades, lado a lado",
     leyenda: "incendio",
     montar({ escena, pie, extra }) {
       const [a, b] = paneles(escena, [
@@ -478,7 +562,7 @@ const PASOS = [
     },
   },
 
-  // ---------------------------------------------------------------- 09
+  // ---------------------------------------------------------------- 10
   {
     bloque: "incendio",
     titulo: "Resultados del incendio",
@@ -487,7 +571,7 @@ const PASOS = [
       "Solo la franja salvó árboles. En nuestro bosque, la vecindad cambió la <b>velocidad</b> del fuego, pero no el resultado final.",
       "Lo repetimos con 100 bosques al azar: la franja salvó siempre de 33 a 40 árboles; el bloque, ninguno.",
     ],
-    figura: "Figura 9 · Cómo terminó cada experimento",
+    figura: "Figura 10 · Cómo terminó cada experimento",
     leyenda: "incendio",
     montar({ escena }) {
       const naranja = "var(--fuego)", verde = "var(--sano)";
@@ -505,7 +589,7 @@ const PASOS = [
     },
   },
 
-  // ---------------------------------------------------------------- 10
+  // ---------------------------------------------------------------- 11
   {
     bloque: "rumores",
     titulo: "Nuestro escenario: una noticia falsa",
@@ -513,7 +597,7 @@ const PASOS = [
     texto: [
       "Son <b>400 personas</b> y el rumor nace en un grupo de 3. Basta <b>1 vecino</b> para creerlo; hacen falta <b>3</b> para desmentirlo.",
     ],
-    figura: "Figura 10 · La población al empezar (Caso 3)",
+    figura: "Figura 11 · La población al empezar (Caso 3)",
     montar({ escena, extra }) {
       const [p] = paneles(escena, [{ nombre: "Población de 20 por 20", tipo: "rumor", tamano: 20 }]);
       p.cuadricula.pintar(H.caso3[0]);
@@ -521,13 +605,13 @@ const PASOS = [
     },
   },
 
-  // ---------------------------------------------------------------- 11
+  // ---------------------------------------------------------------- 12
   {
     bloque: "rumores",
     titulo: "Las reglas del rumor",
     idea: "Basta 1 vecino para creer; hacen falta 3 para desmentir.",
     texto: [],
-    figura: "Figura 11 · Las reglas, paso a paso",
+    figura: "Figura 12 · Las reglas, paso a paso",
     leyenda: "rumor",
     montar({ escena, pie, extra }) {
       const [p] = paneles(escena, [{ nombre: "Población", tipo: "rumor", tamano: 20 }]);
@@ -542,7 +626,7 @@ const PASOS = [
     },
   },
 
-  // ---------------------------------------------------------------- 12
+  // ---------------------------------------------------------------- 13
   {
     bloque: "rumores",
     titulo: "Tres casos, el mismo rumor",
@@ -550,7 +634,7 @@ const PASOS = [
     texto: [
       "El rumor nace siempre en el mismo lugar. Cambia si hay verificadores y <b>cómo se organizan</b>.",
     ],
-    figura: "Figura 12 · Los tres casos, lado a lado",
+    figura: "Figura 13 · Los tres casos, lado a lado",
     leyenda: "rumor",
     ancho: true,
     montar({ escena, pie, extra }) {
@@ -576,7 +660,7 @@ const PASOS = [
     },
   },
 
-  // ---------------------------------------------------------------- 13
+  // ---------------------------------------------------------------- 14
   {
     bloque: "rumores",
     titulo: "Resultados del rumor",
@@ -585,7 +669,7 @@ const PASOS = [
       "Sin verificadores, el rumor llega a todos. Con los mismos 20, juntarlos baja la difusión del 67 % al 45,5 %.",
       "Lo repetimos con 100 sorteos: agrupar fue mejor en <b>93 de 100</b>. Depende de un supuesto del modelo: que la verdad necesite 3 vecinos. Con 2, la ventaja desaparece.",
     ],
-    figura: "Figura 13 · Cómo terminó cada caso",
+    figura: "Figura 14 · Cómo terminó cada caso",
     leyenda: "rumor",
     montar({ escena }) {
       const rojo = "var(--difusor)", azul = "var(--verificador)";
@@ -602,7 +686,7 @@ const PASOS = [
     },
   },
 
-  // ---------------------------------------------------------------- 14
+  // ---------------------------------------------------------------- 15
   {
     bloque: "cierre",
     titulo: "Con la misma cantidad, la ubicación cambia el resultado",
@@ -611,7 +695,7 @@ const PASOS = [
       "Con los vacíos en bloque no se salva ningún árbol; con verificadores dispersos, el rumor llegó al 67 %.",
       "En nuestro modelo, un grupo de verificadores juntos puede actuar como un <b>cortafuegos</b> contra el rumor.",
     ],
-    figura: "Figura 14 · Estado final de los dos modelos",
+    figura: "Figura 15 · Estado final de los dos modelos",
     montar({ escena }) {
       const [a, b] = paneles(escena, [
         { nombre: "Experimento 2B, estado final", etiqueta: "Incendio · Vacíos en franja", tipo: "incendio", tamano: 10, cifra: "árboles salvados" },

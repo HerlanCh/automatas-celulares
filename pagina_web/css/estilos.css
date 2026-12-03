@@ -448,6 +448,39 @@ button.ingrediente svg { grid-column: 3; grid-row: 1 / span 2; color: var(--text
   button.ingrediente:hover svg { color: var(--texto); }
 }
 
+/* Código (paso 6) */
+.escena--codigo { container-type: normal; display: flex; align-items: center; justify-content: center; }
+.codigo {
+  width: 100%; max-height: 100%; overflow: auto;
+  border: 1px solid var(--papel-2); border-radius: 8px; background: #FFFFFF;
+}
+.codigo__archivo {
+  position: sticky; top: 0;
+  padding: .55em 1em; border-bottom: 1px solid var(--papel-2); background: #FFFFFF;
+  font-size: var(--texto-chico); color: var(--tinta-2);
+}
+.codigo__archivo b { color: var(--tinta); }
+.codigo__pre { margin: 0; padding: .6em 0; }
+.codigo__pre code {
+  display: block;
+  font: 400 clamp(14px, min(1.22vw, 2.15vh), 21px)/1.5 Consolas, "Cascadia Mono", "Courier New", monospace;
+  color: var(--tinta);
+}
+.codigo__linea { display: block; padding: 0 1em 0 0; white-space: pre; transition: background-color 200ms ease, opacity 200ms ease; }
+.codigo:has(.resaltada) .codigo__linea:not(.resaltada) { opacity: .45; }
+.codigo__linea.resaltada { background: #E4ECF7; }
+.codigo__num { display: inline-block; width: 3.4em; padding-right: 1em; text-align: right; color: #8A97A8; user-select: none; }
+.py-clave { color: #6A3AB0; font-weight: 600; }
+.py-funcion { color: #1F56B3; font-weight: 600; }
+.py-constante { color: #0B6E6E; }
+.py-numero { color: #B4451F; }
+.py-texto { color: #4F7A28; }
+.py-comentario { color: #6B7A8F; font-style: italic; }
+/* Piezas del código: solo la elegida muestra su explicación */
+.piezas .ingrediente span { display: none; }
+.piezas .ingrediente[aria-pressed="true"] { background: var(--riel-2); box-shadow: inset 0 0 0 1px var(--texto); }
+.piezas .ingrediente[aria-pressed="true"] span { display: block; }
+
 /* Índice (portada) */
 .indice { list-style: none; display: grid; border-top: 1px solid var(--linea); }
 .indice li { border-bottom: 1px solid var(--linea); }
